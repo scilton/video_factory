@@ -8,3 +8,4 @@ work/*
 *.wav
 *.mp3
 __pycache__/
+projects/*/remotion/public/
