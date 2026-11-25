@@ -1,0 +1,10 @@
+.env
+node_modules/
+outputs/*
+!outputs/.gitkeep
+work/*
+!work/.gitkeep
+*.mp4
+*.wav
+*.mp3
+__pycache__/
