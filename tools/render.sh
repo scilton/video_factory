@@ -21,7 +21,11 @@ npx remotion render "$P/remotion/index.ts" Video "work/$1-video.mp4" --public-di
 OFFSET=$(python3 -c "import json; print(json.load(open('$P/project.json')).get('narration_offset_sec', 0))")
 MS=$(awk "BEGIN{printf \"%d\", $OFFSET*1000}")
 
-if [ -f "work/$1-ambience.wav" ]; then
+if [ -f "work/$1-soundtrack.wav" ]; then
+  ffmpeg -y -i "work/$1-video.mp4" -i "$P/audio/narration.mp3" -i "work/$1-soundtrack.wav" \
+    -filter_complex "[1:a]adelay=${MS}:all=1,volume=1.0[n];[2:a]volume=0.9[st];[n][st]amix=inputs=2:duration=longest:normalize=0[a]" \
+    -map 0:v -map "[a]" -c:v copy -c:a aac -shortest "outputs/$1.mp4"
+elif [ -f "work/$1-ambience.wav" ]; then
   ffmpeg -y -i "work/$1-video.mp4" -i "$P/audio/narration.mp3" -i "work/$1-ambience.wav" \
     -filter_complex "[1:a]adelay=${MS}:all=1,volume=1.0[n];[2:a]volume=0.28[amb];[n][amb]amix=inputs=2:duration=longest:normalize=0[a]" \
     -map 0:v -map "[a]" -c:v copy -c:a aac -shortest "outputs/$1.mp4"

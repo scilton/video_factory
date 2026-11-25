@@ -1,0 +1,29 @@
+{
+  "seconds": 27,
+  "_comment": "Room 313 - Hinterkaifeck episode. Times are VIDEO seconds (narration starts at 3.2).",
+  "drone": {"sines": [[55, 0.22], [82.41, 0.10], [110, 0.045]], "noise": 0.4, "lp": 0.05, "lfo_hz": 0.12, "vol": 0.5},
+  "motif": {
+    "start": 3.4,
+    "every": 2.85,
+    "vol": 0.15,
+    "notes": [220.0, 261.63, 329.63, 293.66, 246.94, 196.0, 220.0, 164.81]
+  },
+  "events": [
+    {"t": 2.25, "type": "boom", "vol": 0.75, "dur": 1.1, "_why": "logo completes"},
+    {"t": 3.35, "type": "wind", "vol": 0.45, "dur": 3.4, "_why": "into the farm night"},
+    {"t": 8.32, "type": "riser", "vol": 0.5, "dur": 1.5, "_why": "they enter the house"},
+    {"t": 9.05, "type": "heart", "vol": 0.7, "_why": "the bodies"},
+    {"t": 9.75, "type": "heart", "vol": 0.85, "_why": "مقتولين"},
+    {"t": 10.3, "type": "whoosh", "vol": 0.5, "dur": 0.8, "_why": "cut to interrogation"},
+    {"t": 11.3, "type": "tick", "vol": 0.4, "_why": "long investigation"},
+    {"t": 12.3, "type": "tick", "vol": 0.4},
+    {"t": 13.3, "type": "tick", "vol": 0.4},
+    {"t": 14.05, "type": "whoosh", "vol": 0.4, "dur": 0.9, "_why": "cut to seance"},
+    {"t": 17.9, "type": "knock", "vol": 0.7, "_why": "the table answers"},
+    {"t": 18.6, "type": "knock", "vol": 0.8},
+    {"t": 19.35, "type": "knock", "vol": 0.9, "_why": "مين القاتل"},
+    {"t": 20.26, "type": "blowout", "vol": 0.55, "dur": 0.6, "_why": "the candle dies - ضاعت"},
+    {"t": 20.9, "type": "rumble", "vol": 0.55, "dur": 2.9, "_why": "the war"},
+    {"t": 24.35, "type": "slam", "vol": 0.85, "dur": 0.9, "_why": "the door closes"}
+  ]
+}

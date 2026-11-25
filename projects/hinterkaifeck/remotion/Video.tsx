@@ -90,7 +90,7 @@ export const Video: React.FC = () => {
 
       <WordHighlight
         words={words}
-        bottom={84}
+        bottom={36}
         fontSize={54}
         maxWordsPerPage={5}
         activeColor={CAP.activeColor}
@@ -102,7 +102,29 @@ export const Video: React.FC = () => {
       />
 
       <ColdOpenLayer episodeTitle="الحلقة ١ — هينتركايفك" />
+      <Grain />
     </AbsoluteFill>
+  );
+};
+
+// Living film grain: reseeded every frame.
+import {prand} from './components/GlowPath';
+const Grain: React.FC = () => {
+  const frame = useCurrentFrame();
+  return (
+    <svg width={1280} height={720} style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
+      {Array.from({length: 36}).map((_, i) => (
+        <rect
+          key={i}
+          x={prand(i, frame * 0.37) * 1280}
+          y={prand(i + 137, frame * 0.61) * 720}
+          width={2.2}
+          height={2.2}
+          fill="#ffffff"
+          opacity={0.045}
+        />
+      ))}
+    </svg>
   );
 };
 

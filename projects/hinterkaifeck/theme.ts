@@ -35,7 +35,7 @@ export const theme = {
     // Words that turn blood-red at the moment they are spoken.
     dangerWords: ['مقتولين.', 'مقتولين'],
     // Words that glow spectral teal: the supernatural beat.
-    spectralWords: ['وسطاء', 'روحانيين', 'يسألوهم'],
+    spectralWords: ['لوسطاء', 'روحانيين', 'يسألوهم'],
   },
 
   // Seconds of logo cold-open before the narration starts, and of end card
