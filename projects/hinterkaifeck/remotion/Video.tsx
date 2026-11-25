@@ -1,105 +1,116 @@
 import React from 'react';
-import {
-  AbsoluteFill,
-  Img,
-  staticFile,
-  useCurrentFrame,
-  useVideoConfig,
-  interpolate,
-} from 'remotion';
+import {AbsoluteFill, staticFile, useVideoConfig, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
 import {WordHighlight, TimedWord} from '../../../shared/captions/WordHighlight';
+import {theme} from '../theme';
+import {ColdOpen} from './components/Logo313';
+import {
+  FarmScene,
+  InterrogationScene,
+  SeanceScene,
+  WarScene,
+  EndCard,
+} from './components/scenes';
 import wordsJson from '../words.json';
 
-loadFont({
-  family: 'Cairo',
-  url: staticFile('fonts/Cairo-900.ttf'),
-  format: 'truetype',
-  weight: '900',
-});
-loadFont({
-  family: 'Cairo',
-  url: staticFile('fonts/Cairo-700.ttf'),
-  format: 'truetype',
-  weight: '700',
-});
+loadFont({family: 'Cairo', url: staticFile('fonts/Cairo-900.ttf'), format: 'truetype', weight: '900'});
+loadFont({family: 'Cairo', url: staticFile('fonts/Cairo-700.ttf'), format: 'truetype', weight: '700'});
 
-const words = wordsJson as TimedWord[];
+const C = theme.colors;
+const CAP = theme.captions;
+const INTRO = theme.timing.intro; // seconds of cold open before narration
 
-// Scene 2 starts when the narration moves to the police investigation.
-const scene2Word = words.find((w) => w.word.includes('البوليس'));
-const SCENE2_START = scene2Word ? Math.max(0, scene2Word.start - 0.25) : 10;
+const raw = wordsJson as TimedWord[];
+// Shift the whole narration past the cold open.
+const words = raw.map((w) => ({...w, start: w.start + INTRO, end: w.end + INTRO}));
 
-const Scene: React.FC<{
-  src: string;
-  from: number;
-  to: number;
-  fade?: number;
-  zoomFrom?: number;
-  zoomTo?: number;
-}> = ({src, from, to, fade = 0.8, zoomFrom = 1, zoomTo = 1.1}) => {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const t = frame / fps;
-  if (t < from - fade || t > to + fade) return null;
-  const opacity = interpolate(
-    t,
-    [from - fade, from, to, to + fade],
-    [0, 1, 1, 0],
-    {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}
-  );
-  const scale = interpolate(t, [Math.max(0, from - fade), to + fade], [zoomFrom, zoomTo], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  return (
-    <AbsoluteFill style={{opacity}}>
-      <Img
-        src={staticFile(src)}
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          transform: `scale(${scale})`,
-          filter: 'brightness(0.82) saturate(0.88) contrast(1.06)',
-        }}
-      />
-    </AbsoluteFill>
-  );
+const at = (sub: string): number => {
+  const w = raw.find((x) => x.word.includes(sub));
+  return (w ? w.start : 0) + INTRO;
+};
+const endAt = (sub: string): number => {
+  const w = raw.find((x) => x.word.includes(sub));
+  return (w ? w.end : 0) + INTRO;
+};
+
+const classifyWord = (word: string): 'danger' | 'spectral' | null => {
+  if ((CAP.dangerWords as readonly string[]).includes(word)) return 'danger';
+  if ((CAP.spectralWords as readonly string[]).includes(word)) return 'spectral';
+  return null;
 };
 
 export const Video: React.FC = () => {
   const {durationInFrames, fps} = useVideoConfig();
   const total = durationInFrames / fps;
 
+  // Scene boundaries follow the narration (all in video time).
+  const foundDead = endAt('مقتولين'); // scene 1 -> 2
+  const noEvidence = endAt('دليل'); // scene 2 -> 3
+  const killer = endAt('القاتل'); // scene 3 -> 4
+  const narrationEnd = words.length > 0 ? words[words.length - 1].end : INTRO;
+
   return (
-    <AbsoluteFill style={{backgroundColor: '#000'}}>
-      <Scene src="scenes/bg1.jpg" from={0} to={SCENE2_START} zoomFrom={1.02} zoomTo={1.14} />
-      <Scene
-        src="scenes/bg2.jpg"
-        from={SCENE2_START}
-        to={total + 1}
-        zoomFrom={1.12}
-        zoomTo={1.0}
+    <AbsoluteFill style={{backgroundColor: C.abyss}}>
+      <FarmScene
+        from={INTRO - 0.2}
+        to={foundDead}
+        dangerFrom={at('ولقوا')}
+        dangerTo={foundDead + 0.4}
       />
+      <InterrogationScene
+        from={foundDead - 0.2}
+        to={noEvidence}
+        hundredFrom={at('أكتر')}
+        hundredTo={endAt('شخص') + 0.3}
+      />
+      <SeanceScene
+        from={noEvidence - 0.2}
+        to={killer}
+        flareFrom={at('يسألوهم')}
+        flareTo={killer}
+      />
+      <WarScene from={killer - 0.2} to={narrationEnd + 0.25} />
+      <EndCard from={narrationEnd + 0.25} to={total} />
 
-      {/* Darkening gradient behind the captions */}
+      {/* Caption legibility gradient + vignette */}
       <AbsoluteFill
         style={{
           background:
-            'linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.78) 100%)',
+            'linear-gradient(to bottom, rgba(5,7,10,0.2) 0%, rgba(5,7,10,0) 30%, rgba(5,7,10,0) 55%, rgba(5,7,10,0.72) 100%)',
+          pointerEvents: 'none',
         }}
       />
-
-      {/* Vignette */}
       <AbsoluteFill
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,0.55) 100%)',
+            'radial-gradient(ellipse at center, rgba(5,7,10,0) 52%, rgba(5,7,10,0.5) 100%)',
+          pointerEvents: 'none',
         }}
       />
 
-      <WordHighlight words={words} bottom={92} fontSize={56} maxWordsPerPage={5} />
+      <WordHighlight
+        words={words}
+        bottom={84}
+        fontSize={54}
+        maxWordsPerPage={5}
+        activeColor={CAP.activeColor}
+        spokenColor={CAP.spokenColor}
+        upcomingColor={CAP.upcomingColor}
+        classifyWord={classifyWord}
+        dangerColor={CAP.dangerColor}
+        spectralColor={CAP.spectralColor}
+      />
+
+      <ColdOpenLayer episodeTitle="الحلقة ١ — هينتركايفك" />
     </AbsoluteFill>
   );
+};
+
+// Separate layer so the open sits above everything and fades after INTRO.
+const ColdOpenLayer: React.FC<{episodeTitle: string}> = ({episodeTitle}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = frame / fps;
+  if (t > INTRO + 0.1) return null;
+  return <ColdOpen t={t} duration={INTRO} episodeTitle={episodeTitle} />;
 };

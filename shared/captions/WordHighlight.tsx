@@ -56,6 +56,10 @@ export const WordHighlight: React.FC<{
   maxWordsPerPage?: number;
   bottom?: number;
   holdSeconds?: number;
+  /** Optional per-word class, e.g. a theme marking danger/spectral words. */
+  classifyWord?: (word: string) => 'danger' | 'spectral' | null;
+  dangerColor?: string;
+  spectralColor?: string;
 }> = ({
   words,
   fontFamily = 'Cairo, "Noto Kufi Arabic", sans-serif',
@@ -67,6 +71,9 @@ export const WordHighlight: React.FC<{
   maxWordsPerPage = 5,
   bottom = 90,
   holdSeconds = 0.35,
+  classifyWord,
+  dangerColor = '#E5484D',
+  spectralColor = '#2DD4BF',
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -122,7 +129,10 @@ export const WordHighlight: React.FC<{
       {page.words.map((w, i) => {
         const isActive = t >= w.start && t <= w.end;
         const isSpoken = t > w.end;
-        const color = isActive ? activeColor : isSpoken ? spokenColor : upcomingColor;
+        let color = isActive ? activeColor : isSpoken ? spokenColor : upcomingColor;
+        const cls = classifyWord ? classifyWord(w.word) : null;
+        if (isActive && cls === 'danger') color = dangerColor;
+        if (isActive && cls === 'spectral') color = spectralColor;
         const scale = isActive
           ? interpolate(t, [w.start, Math.min(w.end, w.start + 0.12)], [1, 1.12], {
               extrapolateLeft: 'clamp',
@@ -137,7 +147,7 @@ export const WordHighlight: React.FC<{
               display: 'inline-block',
               transform: `scale(${scale})`,
               textShadow: isActive
-                ? `0 0 22px ${activeColor}55, 0 2px 6px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.9)`
+                ? `0 0 22px ${color}55, 0 2px 6px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.9)`
                 : '0 2px 6px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.9)',
               transition: 'color 80ms linear',
             }}
