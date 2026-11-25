@@ -1,0 +1,51 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      full_setup:
+        description: "Also run tools/setup.sh (slow, installs the whole toolkit)"
+        type: boolean
+        default: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Repo structure is complete
+        run: |
+          set -e
+          for p in README.md LICENSE .gitignore .env.example docs outputs work \
+                   projects/_template/project.json projects/_template/script/script.md \
+                   shared/captions tools/setup.sh tools/transcribe.py tools/new-project.sh tools/render.sh; do
+            [ -e "$p" ] || { echo "MISSING: $p"; exit 1; }
+          done
+          echo "structure OK"
+
+      - name: Secrets stay out of the repo
+        run: |
+          set -e
+          git check-ignore .env >/dev/null && echo ".env is git-ignored"
+          ! grep -rIl "github_pat_" . || { echo "a token was committed"; exit 1; }
+
+      - name: Shell scripts pass syntax check
+        run: for f in tools/*.sh; do bash -n "$f" && echo "OK $f"; done
+
+      - name: Python compiles
+        run: python3 -m py_compile tools/transcribe.py && echo "transcribe.py OK"
+
+      - name: new-project.sh creates a working project
+        run: |
+          set -e
+          bash tools/new-project.sh ci-check
+          [ -f projects/ci-check/project.json ]
+          grep -q '"name":"ci-check"' projects/ci-check/project.json
+          echo "new-project OK"
+
+      - name: Full toolkit setup (manual runs only)
+        if: github.event_name == 'workflow_dispatch' && inputs.full_setup
+        run: bash tools/setup.sh
