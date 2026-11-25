@@ -30,7 +30,7 @@ jobs:
         run: |
           set -e
           git check-ignore .env >/dev/null && echo ".env is git-ignored"
-          ! grep -rIl "github_pat_" . || { echo "a token was committed"; exit 1; }
+          ! grep -rIl --exclude-dir=.git --exclude-dir=.github "github_pat_" . || { echo "a token was committed"; exit 1; }
 
       - name: Shell scripts pass syntax check
         run: for f in tools/*.sh; do bash -n "$f" && echo "OK $f"; done
